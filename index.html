@@ -33,7 +33,7 @@
 
         function App() {
             const [missions, setMissions] = useState([
-                { id: 1, title: 'Vokal Dasar (Hangul)', desc: 'Pelajari 10 vokal dasar dalam 5 menit', xp: 200, color: 'pink', icon: '✍️', textIcon: 'text-pink-600', completed: false },
+                { id: 1, title: 'Vokal Dasar (Hangul)', desc: 'Pelajari 10 vokal dasar dalam 5 menit', xp: 200, color: 'pink', icon: '✍️', textIcon: 'text-pink-600', completed: false, link: 'https://my.coursebox.ai/courses/019dfc5a-6471-793c-a4be-4fa3063df905/about' },
                 { id: 2, title: 'Perkenalan Diri', desc: 'Rekam audio perkenalan diri singkat', xp: 250, color: 'purple', icon: '🗣️', textIcon: 'text-purple-600', completed: true },
                 { id: 3, title: 'Kosa Kata Makanan', desc: 'Hafalkan 15 menu makanan populer', xp: 300, color: 'teal', icon: '🍱', textIcon: 'text-teal-600', completed: false },
             ]);
@@ -41,6 +41,11 @@
             const targetXp = 1000;
 
             const handleComplete = (id) => {
+                const mission = missions.find(m => m.id === id);
+                if (mission && mission.link) {
+                    window.open(mission.link, '_blank');
+                }
+
                 setMissions(missions.map(m => {
                     if (m.id === id && !m.completed) {
                         setCurrentXp(prev => Math.min(prev + m.xp, targetXp + 500));
