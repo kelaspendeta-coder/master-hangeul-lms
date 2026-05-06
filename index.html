@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hallyu Learn Dashboard</title>
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #FDF7F9; margin: 0; }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+    <script type="text/babel">
+        const { useState } = React;
+
+        // Icons (Inline SVG to avoid CDN dependency issues in standalone React)
+        const CheckIcon = ({ className }) => (
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><polyline points="20 6 9 17 4 12"></polyline></svg>
+        );
+        const LockIcon = ({ className }) => (
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><rect width="18" height="11" x="3" y="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+        );
+        const UserIcon = ({ className }) => (
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+        );
+        const CrownIcon = ({ className }) => (
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><path d="m2 4 3 12h14l3-12-6 7-4-7-4 7-6-7zm3 16h14"></path></svg>
+        );
+
+        function App() {
+            const [missions, setMissions] = useState([
+                { id: 1, title: 'Vokal Dasar (Hangul)', desc: 'Pelajari 10 vokal dasar dalam 5 menit', xp: 200, color: 'pink', icon: '✍️', textIcon: 'text-pink-600', completed: false },
+                { id: 2, title: 'Perkenalan Diri', desc: 'Rekam audio perkenalan diri singkat', xp: 250, color: 'purple', icon: '🗣️', textIcon: 'text-purple-600', completed: true },
+                { id: 3, title: 'Kosa Kata Makanan', desc: 'Hafalkan 15 menu makanan populer', xp: 300, color: 'teal', icon: '🍱', textIcon: 'text-teal-600', completed: false },
+            ]);
+            const [currentXp, setCurrentXp] = useState(750);
+            const targetXp = 1000;
+
+            const handleComplete = (id) => {
+                setMissions(missions.map(m => {
+                    if (m.id === id && !m.completed) {
+                        setCurrentXp(prev => Math.min(prev + m.xp, targetXp + 500));
+                        return { ...m, completed: true };
+                    }
+                    return m;
+                }));
+            };
+
+            const progressPercent = Math.min((currentXp / targetXp) * 100, 100);
+
+            const leaderboardItems = [
+                {n:'Siti Nurbaya', x:2450}, 
+                {n:'Agus Susanto', x:2120}, 
+                {n:'Rizky (You)', x:1850, me:true}, 
+                {n:'Dian S.', x:1780}
+            ];
+
+            const badges = [
+                {i:'👑', c:'from-yellow-300 to-orange-400', a:true, t: 'Hangul'}, 
+                {i:'💖', c:'from-pink-300 to-pink-500', a:true, t: 'K-Pop'}, 
+                {i:'🔥', c:'from-teal-300 to-teal-500', a:true, t: 'Streak'}, 
+                {i:'🎤', a:false, t: 'Karaoke'}, 
+                {i:'🥢', a:false, t: 'Gourmet'}
+            ];
+
+            return (
+                <div className="min-h-screen bg-[#FDF7F9] flex flex-col p-4 md:p-8 gap-6 text-gray-800">
+                    <header className="flex items-center justify-between bg-white rounded-3xl p-6 shadow-sm border border-pink-100">
+                        <div className="flex items-center gap-4">
+                            <div className="w-12 h-12 bg-pink-400 rounded-2xl flex items-center justify-center text-white font-bold text-2xl">K</div>
+                            <h1 className="text-2xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-pink-500 to-purple-600">Hallyu Learn</h1>
+                        </div>
+                        <div className="flex-1 mx-12 hidden lg:block">
+                            <div className="flex justify-between mb-2 text-sm font-semibold">
+                                <span className="text-pink-600">Level 12 • Pesona Seoul</span>
+                                <span className="text-purple-600">{currentXp} / {targetXp} XP</span>
+                            </div>
+                            <div className="w-full bg-gray-100 rounded-full h-4 overflow-hidden border border-pink-50 relative">
+                                <div style={{ width: `${progressPercent}%`, transition: 'width 0.5s ease-in-out' }} className="bg-gradient-to-r from-pink-300 via-purple-300 to-teal-300 h-full rounded-full shadow-[0_0_8px_rgba(244,143,177,0.4)] absolute top-0 left-0" />
+                            </div>
+                        </div>
+                        <div className="flex items-center gap-3 bg-pink-50 px-4 py-2 rounded-2xl border border-pink-100">
+                            <div className="text-right hidden sm:block">
+                                <p className="text-sm font-bold text-pink-700">Ananda Rizky</p>
+                                <p className="text-[10px] text-pink-500 uppercase tracking-widest">ID: 4492</p>
+                            </div>
+                            <div className="w-10 h-10 rounded-full bg-pink-200 border-2 border-white flex items-center justify-center">
+                                <UserIcon className="text-pink-500 w-6 h-6" />
+                            </div>
+                        </div>
+                    </header>
+
+                    {/* Mobile Progress Bar (visible only on small screens) */}
+                    <div className="lg:hidden bg-white p-4 rounded-2xl shadow-sm border border-pink-100">
+                         <div className="flex justify-between mb-2 text-sm font-semibold">
+                            <span className="text-pink-600">Level 12 • Pesona Seoul</span>
+                            <span className="text-purple-600">{currentXp} / {targetXp} XP</span>
+                        </div>
+                        <div className="w-full bg-gray-100 rounded-full h-4 overflow-hidden border border-pink-50 relative">
+                            <div style={{ width: `${progressPercent}%`, transition: 'width 0.5s ease-in-out' }} className="bg-gradient-to-r from-pink-300 via-purple-300 to-teal-300 h-full rounded-full shadow-[0_0_8px_rgba(244,143,177,0.4)] absolute top-0 left-0" />
+                        </div>
+                    </div>
+
+                    <main className="flex-1 grid grid-cols-1 lg:grid-cols-12 gap-6">
+                        <section className="col-span-1 lg:col-span-7 bg-white rounded-3xl p-6 shadow-sm border border-pink-100 flex flex-col">
+                            <div className="flex justify-between items-center mb-6">
+                                <h2 className="text-xl font-bold flex items-center gap-2">
+                                    <span className="text-teal-500 text-2xl">✦</span> Misi Hari Ini
+                                </h2>
+                                <span className="text-xs bg-teal-100 text-teal-700 px-3 py-1 rounded-full font-bold uppercase tracking-wider">{missions.filter(m=>!m.completed).length} Misi Tersisa</span>
+                            </div>
+                            <div className="space-y-4">
+                                {missions.map((m) => (
+                                    <div key={m.id} className={`group border p-5 rounded-2xl flex md:flex-row flex-col items-start md:items-center justify-between transition-all gap-4 ${m.completed ? 'bg-purple-50 border-purple-100 opacity-80' : m.color === 'pink' ? 'bg-pink-50 border-pink-100 shadow-sm' : 'bg-teal-50 border-teal-100 shadow-sm'}`}>
+                                        <div className="flex items-center gap-4">
+                                            <div className={`w-12 h-12 shrink-0 bg-white rounded-xl flex items-center justify-center text-2xl shadow-sm ${m.textIcon}`}>{m.icon}</div>
+                                            <div>
+                                                <h3 className={`font-bold ${m.completed ? 'text-purple-900' : m.color === 'pink' ? 'text-pink-900' : 'text-teal-900'}`}>Misi {m.id}: {m.title}</h3>
+                                                <p className={`text-sm ${m.completed ? 'text-purple-600' : m.color === 'pink' ? 'text-pink-600' : 'text-teal-600'}`}>{m.desc} • <span className="font-semibold bg-white/50 px-1 rounded">{m.xp} XP</span></p>
+                                            </div>
+                                        </div>
+                                        {m.completed ? (
+                                            <div className="flex items-center gap-2 text-purple-700 font-bold text-sm shrink-0 mt-2 md:mt-0 w-full md:w-auto justify-end">
+                                                <span className="w-6 h-6 bg-purple-500 text-white rounded-full flex items-center justify-center shadow-sm"><CheckIcon className="w-4 h-4"/></span> Selesai
+                                            </div>
+                                        ) : (
+                                            <button onClick={() => handleComplete(m.id)} className={`shrink-0 text-white font-bold py-2 px-6 rounded-xl text-sm shadow-md transition-transform hover:-translate-y-0.5 active:translate-y-0 mt-2 md:mt-0 w-full md:w-auto ${m.color === 'pink' ? 'bg-pink-400 hover:bg-pink-500' : 'bg-teal-400 hover:bg-teal-500'}`}>Mulai</button>
+                                        )}
+                                    </div>
+                                ))}
+                            </div>
+                        </section>
+
+                        <div className="col-span-1 lg:col-span-5 flex flex-col gap-6">
+                            <section className="bg-white rounded-3xl p-6 shadow-sm border border-purple-100 flex flex-col">
+                                <h2 className="text-lg font-bold mb-4 flex items-center gap-2"><span className="text-purple-500 text-2xl">🏆</span> Leaderboard</h2>
+                                <div className="space-y-2">
+                                    {leaderboardItems.map((u, i) => (
+                                        <div key={i} className={`flex items-center justify-between p-2 rounded-xl transition-colors ${u.me ? 'bg-gradient-to-r from-purple-50 to-transparent border border-purple-50/50 shadow-sm' : 'hover:bg-gray-50'}`}>
+                                            <div className="flex items-center gap-3">
+                                                <span className={`font-bold w-4 text-center ${i===0 ? 'text-purple-700 text-base' : 'text-gray-400 text-sm'}`}>{i+1}</span>
+                                                <div className={`w-8 h-8 rounded-full bg-gray-100 shrink-0 flex items-center justify-center`}>{i===0 && <CrownIcon className="w-4 h-4 text-purple-600" />}</div>
+                                                <span className={`text-sm font-medium ${u.me ? 'text-pink-600 font-bold' : ''}`}>{u.n}</span>
+                                            </div>
+                                            <span className={`text-sm font-semibold ${u.me ? 'text-pink-500' : 'text-gray-500'}`}>{u.x} XP</span>
+                                        </div>
+                                    ))}
+                                </div>
+                            </section>
+
+                            <section className="bg-white rounded-3xl p-6 shadow-sm border border-teal-100 flex flex-col">
+                                <div className="flex items-center justify-between mb-4">
+                                    <h2 className="text-lg font-bold flex items-center gap-2"><span className="text-teal-500 text-2xl">⭐</span> Badges</h2>
+                                </div>
+                                <div className="grid grid-cols-4 md:grid-cols-5 gap-4 items-start">
+                                    {badges.map((b, i) => (
+                                        <div key={i} className="flex flex-col items-center gap-1.5 group cursor-pointer relative">
+                                            {b.a ? (
+                                                <div className={`w-12 h-12 rounded-2xl bg-gradient-to-br ${b.c} shadow-sm flex items-center justify-center text-2xl relative z-10 transition-transform hover:scale-110`}>{b.i}</div>
+                                            ) : (
+                                                <div className="w-12 h-12 rounded-2xl bg-gray-100 border border-gray-200 flex items-center justify-center text-2xl grayscale opacity-60 relative overflow-hidden transition-all group-hover:opacity-80">
+                                                    {b.i}
+                                                    <div className="absolute inset-0 bg-white/30 backdrop-blur-[1px] flex items-center justify-center"><LockIcon className="w-4 h-4 text-gray-500 drop-shadow-md" /></div>
+                                                </div>
+                                            )}
+                                        </div>
+                                    ))}
+                                </div>
+                            </section>
+                        </div>
+                    </main>
+                </div>
+            );
+        }
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
